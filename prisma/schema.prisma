@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum IncidentStatus {
+  INVESTIGATING
+  IDENTIFIED
+  MONITORING
+  RESOLVED
+}
+
+enum Severity {
+  SEV_1
+  SEV_2
+  SEV_3
+  SEV_4
+}
+
+model Incident {
+  id          String          @id @default(cuid())
+  title       String
+  service     String
+  severity    Severity        @default(SEV_3)
+  status      IncidentStatus  @default(INVESTIGATING)
+  description String
+  owner       String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  updates     IncidentUpdate[]
+}
+
+model IncidentUpdate {
+  id         String          @id @default(cuid())
+  incidentId String
+  message    String
+  status     IncidentStatus?
+  createdAt  DateTime        @default(now())
+  incident   Incident        @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+}
